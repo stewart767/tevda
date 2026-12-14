@@ -28,9 +28,9 @@
              style="display: none;"></div>
 
         <!-- Sidebar -->
-        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-50 w-72 bg-[#002040] text-slate-300 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col shadow-2xl border-r border-white/10">
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-50 w-72 h-screen shrink-0 bg-[#002040] text-slate-300 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen flex flex-col shadow-2xl border-r border-white/10">
             <!-- Brand -->
-            <div class="h-20 flex items-center justify-between px-6 bg-[#00172e] border-b border-white/10">
+            <div class="h-20 shrink-0 flex items-center justify-between px-6 bg-[#00172e] border-b border-white/10">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
                     @if(\App\Models\Setting::hasCustomLogo())
                         <img src="{{ \App\Models\Setting::getLogoUrl() }}" alt="TEVDA" class="h-10 w-auto max-w-[44px] object-contain">
@@ -67,7 +67,7 @@
                 $canUsers = $navUser->hasPermission('users.manage');
                 $canSettings = $navUser->hasPermission('settings.manage');
             @endphp
-            <div class="flex-1 overflow-y-auto py-6 px-4 space-y-1 scrollbar-none">
+            <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-6 px-4 space-y-1 admin-sidebar-scroll">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Core Operations</div>
                 
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.dashboard') ? 'bg-[#108010] text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white' }} transition">
@@ -207,7 +207,7 @@
             </div>
 
             <!-- User Footer in Sidebar -->
-            <div class="p-4 bg-[#00172e] border-t border-white/10 flex items-center justify-between">
+            <div class="p-4 shrink-0 bg-[#00172e] border-t border-white/10 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-[#108010] flex items-center justify-center font-bold text-white text-sm shadow-xs">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
