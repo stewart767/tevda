@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\GovernanceAdminController;
 use App\Http\Controllers\Admin\CmsAdminController;
 use App\Http\Controllers\Admin\SliderAdminController;
 use App\Http\Controllers\Admin\AuditReportController;
+use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\DocumentDownloadController;
 
@@ -226,119 +228,169 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'staff'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Membership Management
-    Route::get('/members', [MemberManagementController::class, 'index'])->name('members.index');
-    Route::get('/members/create', [MemberManagementController::class, 'create'])->name('members.create');
-    Route::post('/members', [MemberManagementController::class, 'store'])->name('members.store');
-    Route::get('/members/{id}', [MemberManagementController::class, 'show'])->name('members.show');
-    Route::get('/members/{id}/edit', [MemberManagementController::class, 'edit'])->name('members.edit');
-    Route::put('/members/{id}', [MemberManagementController::class, 'update'])->name('members.update');
-    Route::delete('/members/{id}', [MemberManagementController::class, 'destroy'])->name('members.destroy');
-    Route::post('/members/{id}/approve', [MemberManagementController::class, 'approve'])->name('members.approve');
-    Route::post('/members/{id}/reject', [MemberManagementController::class, 'reject'])->name('members.reject');
-    Route::post('/members/{id}/mark-incomplete', [MemberManagementController::class, 'markIncomplete'])->name('members.mark_incomplete');
-    Route::post('/members/documents/{documentId}/verify', [MemberManagementController::class, 'verifyDocument'])->name('members.documents.verify');
-    Route::get('/members/{id}/card/download', [IdCardAdminController::class, 'downloadMemberCardPdf'])->name('members.card.download');
-    Route::post('/members/{id}/card/generate', [IdCardAdminController::class, 'generateForMember'])->name('members.card.generate');
+    // Membership Management & ID Cards
+    Route::middleware(['permission:members.view,members.review,members.approve,members.documents'])->group(function () {
+        Route::get('/members', [MemberManagementController::class, 'index'])->name('members.index');
+        Route::get('/members/create', [MemberManagementController::class, 'create'])->name('members.create');
+        Route::post('/members', [MemberManagementController::class, 'store'])->name('members.store');
+        Route::get('/members/{id}', [MemberManagementController::class, 'show'])->name('members.show');
+        Route::get('/members/{id}/edit', [MemberManagementController::class, 'edit'])->name('members.edit');
+        Route::put('/members/{id}', [MemberManagementController::class, 'update'])->name('members.update');
+        Route::delete('/members/{id}', [MemberManagementController::class, 'destroy'])->name('members.destroy');
+        Route::post('/members/{id}/approve', [MemberManagementController::class, 'approve'])->name('members.approve');
+        Route::post('/members/{id}/reject', [MemberManagementController::class, 'reject'])->name('members.reject');
+        Route::post('/members/{id}/mark-incomplete', [MemberManagementController::class, 'markIncomplete'])->name('members.mark_incomplete');
+        Route::post('/members/documents/{documentId}/verify', [MemberManagementController::class, 'verifyDocument'])->name('members.documents.verify');
+        Route::get('/members/{id}/card/download', [IdCardAdminController::class, 'downloadMemberCardPdf'])->name('members.card.download');
+        Route::post('/members/{id}/card/generate', [IdCardAdminController::class, 'generateForMember'])->name('members.card.generate');
 
-    // ID Card Management & Creator Studio
-    Route::get('/cards', [IdCardAdminController::class, 'index'])->name('cards.index');
-    Route::get('/cards/create', [IdCardAdminController::class, 'create'])->name('cards.create');
-    Route::post('/cards', [IdCardAdminController::class, 'store'])->name('cards.store');
-    Route::post('/cards/bulk-generate', [IdCardAdminController::class, 'bulkGenerate'])->name('cards.bulk_generate');
-    Route::get('/cards/bulk-download', [IdCardAdminController::class, 'bulkDownloadPdf'])->name('cards.bulk_download');
-    Route::get('/cards/templates', [IdCardTemplateController::class, 'index'])->name('cards.templates');
-    Route::get('/cards/templates/create', [IdCardTemplateController::class, 'create'])->name('cards.templates.create');
-    Route::post('/cards/templates', [IdCardTemplateController::class, 'store'])->name('cards.templates.store');
-    Route::get('/cards/templates/{id}/edit', [IdCardTemplateController::class, 'edit'])->name('cards.templates.edit');
-    Route::put('/cards/templates/{id}', [IdCardTemplateController::class, 'update'])->name('cards.templates.update');
-    Route::delete('/cards/templates/{id}', [IdCardTemplateController::class, 'destroy'])->name('cards.templates.destroy');
-    Route::post('/cards/templates/{id}/set-default', [IdCardTemplateController::class, 'setDefault'])->name('cards.templates.set_default');
-    Route::get('/cards/templates/{id}/preview-pdf', [IdCardTemplateController::class, 'previewPdf'])->name('cards.templates.preview_pdf');
-    Route::get('/cards/{id}', [IdCardAdminController::class, 'show'])->name('cards.show');
-    Route::get('/cards/{id}/download', [IdCardAdminController::class, 'downloadPdf'])->name('cards.download');
-    Route::get('/cards/{id}/print', [IdCardAdminController::class, 'printView'])->name('cards.print');
-    Route::post('/cards/{id}/reissue', [IdCardAdminController::class, 'reissue'])->name('cards.reissue');
-    Route::post('/cards/{id}/toggle-status', [IdCardAdminController::class, 'toggleStatus'])->name('cards.toggle_status');
+        // ID Card Management & Creator Studio
+        Route::get('/cards', [IdCardAdminController::class, 'index'])->name('cards.index');
+        Route::get('/cards/create', [IdCardAdminController::class, 'create'])->name('cards.create');
+        Route::post('/cards', [IdCardAdminController::class, 'store'])->name('cards.store');
+        Route::post('/cards/bulk-generate', [IdCardAdminController::class, 'bulkGenerate'])->name('cards.bulk_generate');
+        Route::get('/cards/bulk-download', [IdCardAdminController::class, 'bulkDownloadPdf'])->name('cards.bulk_download');
+        Route::get('/cards/templates', [IdCardTemplateController::class, 'index'])->name('cards.templates');
+        Route::get('/cards/templates/create', [IdCardTemplateController::class, 'create'])->name('cards.templates.create');
+        Route::post('/cards/templates', [IdCardTemplateController::class, 'store'])->name('cards.templates.store');
+        Route::get('/cards/templates/{id}/edit', [IdCardTemplateController::class, 'edit'])->name('cards.templates.edit');
+        Route::put('/cards/templates/{id}', [IdCardTemplateController::class, 'update'])->name('cards.templates.update');
+        Route::delete('/cards/templates/{id}', [IdCardTemplateController::class, 'destroy'])->name('cards.templates.destroy');
+        Route::post('/cards/templates/{id}/set-default', [IdCardTemplateController::class, 'setDefault'])->name('cards.templates.set_default');
+        Route::get('/cards/templates/{id}/preview-pdf', [IdCardTemplateController::class, 'previewPdf'])->name('cards.templates.preview_pdf');
+        Route::get('/cards/{id}', [IdCardAdminController::class, 'show'])->name('cards.show');
+        Route::get('/cards/{id}/download', [IdCardAdminController::class, 'downloadPdf'])->name('cards.download');
+        Route::get('/cards/{id}/print', [IdCardAdminController::class, 'printView'])->name('cards.print');
+        Route::post('/cards/{id}/reissue', [IdCardAdminController::class, 'reissue'])->name('cards.reissue');
+        Route::post('/cards/{id}/toggle-status', [IdCardAdminController::class, 'toggleStatus'])->name('cards.toggle_status');
+    });
 
     // Training Management
-    Route::get('/training', [TrainingManagementController::class, 'index'])->name('training.index');
-    Route::get('/training/sessions/create', [TrainingManagementController::class, 'createSession'])->name('training.session.create');
-    Route::post('/training/sessions', [TrainingManagementController::class, 'storeSession'])->name('training.session.store');
-    Route::get('/training/sessions/{id}', [TrainingManagementController::class, 'showSession'])->name('training.session.show');
-    Route::post('/training/sessions/{id}/attendance', [TrainingManagementController::class, 'recordAttendance'])->name('training.session.attendance');
-    Route::post('/training/sessions/{id}/results', [TrainingManagementController::class, 'recordAssessmentResult'])->name('training.session.results');
+    Route::middleware(['permission:training.programmes,training.sessions,training.attendance,training.assessments'])->group(function () {
+        Route::get('/training', [TrainingManagementController::class, 'index'])->name('training.index');
+        Route::get('/training/sessions/create', [TrainingManagementController::class, 'createSession'])->name('training.session.create');
+        Route::post('/training/sessions', [TrainingManagementController::class, 'storeSession'])->name('training.session.store');
+        Route::get('/training/sessions/{id}', [TrainingManagementController::class, 'showSession'])->name('training.session.show');
+        Route::post('/training/sessions/{id}/attendance', [TrainingManagementController::class, 'recordAttendance'])->name('training.session.attendance');
+        Route::post('/training/sessions/{id}/results', [TrainingManagementController::class, 'recordAssessmentResult'])->name('training.session.results');
+    });
 
     // Certificate Engine
-    Route::get('/certificates', [CertificateEngineController::class, 'index'])->name('certificates.index');
-    Route::get('/certificates/templates', [CertificateEngineController::class, 'templates'])->name('certificates.templates');
-    Route::get('/certificates/templates/create', [CertificateEngineController::class, 'createTemplate'])->name('certificates.templates.create');
-    Route::post('/certificates/templates', [CertificateEngineController::class, 'storeTemplate'])->name('certificates.templates.store');
-    Route::get('/certificates/templates/{id}/edit', [CertificateEngineController::class, 'editTemplate'])->name('certificates.templates.edit');
-    Route::put('/certificates/templates/{id}', [CertificateEngineController::class, 'updateTemplate'])->name('certificates.templates.update');
-    Route::delete('/certificates/templates/{id}', [CertificateEngineController::class, 'deleteTemplate'])->name('certificates.templates.destroy');
-    Route::get('/certificates/templates/{id}/preview-pdf', [CertificateEngineController::class, 'previewTemplatePdf'])->name('certificates.templates.preview_pdf');
-    Route::get('/certificates/{id}', [CertificateEngineController::class, 'show'])->name('certificates.show');
-    Route::get('/certificates/{id}/download', [CertificateEngineController::class, 'downloadPdf'])->name('certificates.download');
-    Route::post('/certificates/{id}/revoke', [CertificateEngineController::class, 'revoke'])->name('certificates.revoke');
-    Route::post('/certificates/{id}/reissue', [CertificateEngineController::class, 'reissue'])->name('certificates.reissue');
+    Route::middleware(['permission:certificates.templates,certificates.issue,certificates.manage'])->group(function () {
+        Route::get('/certificates', [CertificateEngineController::class, 'index'])->name('certificates.index');
+        Route::get('/certificates/templates', [CertificateEngineController::class, 'templates'])->name('certificates.templates');
+        Route::get('/certificates/templates/create', [CertificateEngineController::class, 'createTemplate'])->name('certificates.templates.create');
+        Route::post('/certificates/templates', [CertificateEngineController::class, 'storeTemplate'])->name('certificates.templates.store');
+        Route::get('/certificates/templates/{id}/edit', [CertificateEngineController::class, 'editTemplate'])->name('certificates.templates.edit');
+        Route::put('/certificates/templates/{id}', [CertificateEngineController::class, 'updateTemplate'])->name('certificates.templates.update');
+        Route::delete('/certificates/templates/{id}', [CertificateEngineController::class, 'deleteTemplate'])->name('certificates.templates.destroy');
+        Route::get('/certificates/templates/{id}/preview-pdf', [CertificateEngineController::class, 'previewTemplatePdf'])->name('certificates.templates.preview_pdf');
+        Route::get('/certificates/{id}', [CertificateEngineController::class, 'show'])->name('certificates.show');
+        Route::get('/certificates/{id}/download', [CertificateEngineController::class, 'downloadPdf'])->name('certificates.download');
+        Route::post('/certificates/{id}/revoke', [CertificateEngineController::class, 'revoke'])->name('certificates.revoke');
+        Route::post('/certificates/{id}/reissue', [CertificateEngineController::class, 'reissue'])->name('certificates.reissue');
+    });
 
     // Opportunities
-    Route::get('/opportunities', [OpportunityAdminController::class, 'index'])->name('opportunities.index');
-    Route::get('/opportunities/create', [OpportunityAdminController::class, 'create'])->name('opportunities.create');
-    Route::post('/opportunities', [OpportunityAdminController::class, 'store'])->name('opportunities.store');
-    Route::get('/opportunities/{id}', [OpportunityAdminController::class, 'show'])->name('opportunities.show');
-    Route::post('/opportunities/applications/{appId}/status', [OpportunityAdminController::class, 'updateApplicationStatus'])->name('opportunities.applications.status');
+    Route::middleware(['permission:opportunities.manage,opportunities.review'])->group(function () {
+        Route::get('/opportunities', [OpportunityAdminController::class, 'index'])->name('opportunities.index');
+        Route::get('/opportunities/create', [OpportunityAdminController::class, 'create'])->name('opportunities.create');
+        Route::post('/opportunities', [OpportunityAdminController::class, 'store'])->name('opportunities.store');
+        Route::get('/opportunities/{id}', [OpportunityAdminController::class, 'show'])->name('opportunities.show');
+        Route::post('/opportunities/applications/{appId}/status', [OpportunityAdminController::class, 'updateApplicationStatus'])->name('opportunities.applications.status');
+    });
 
     // Projects & Beneficiaries
-    Route::get('/projects', [ProjectAdminController::class, 'index'])->name('projects.index');
-    Route::get('/projects/create', [ProjectAdminController::class, 'create'])->name('projects.create');
-    Route::post('/projects', [ProjectAdminController::class, 'store'])->name('projects.store');
-    Route::get('/projects/{id}', [ProjectAdminController::class, 'show'])->name('projects.show');
-    Route::post('/projects/{id}/status', [ProjectAdminController::class, 'updateStatus'])->name('projects.status');
-    Route::post('/projects/applications/{appId}/shortlist', [ProjectAdminController::class, 'shortlistApplication'])->name('projects.applications.shortlist');
-    Route::post('/projects/applications/{appId}/allocate', [ProjectAdminController::class, 'allocateBeneficiary'])->name('projects.applications.allocate');
+    Route::middleware(['permission:projects.manage,projects.beneficiaries'])->group(function () {
+        Route::get('/projects', [ProjectAdminController::class, 'index'])->name('projects.index');
+        Route::get('/projects/create', [ProjectAdminController::class, 'create'])->name('projects.create');
+        Route::post('/projects', [ProjectAdminController::class, 'store'])->name('projects.store');
+        Route::get('/projects/{id}', [ProjectAdminController::class, 'show'])->name('projects.show');
+        Route::post('/projects/{id}/status', [ProjectAdminController::class, 'updateStatus'])->name('projects.status');
+        Route::post('/projects/applications/{appId}/shortlist', [ProjectAdminController::class, 'shortlistApplication'])->name('projects.applications.shortlist');
+        Route::post('/projects/applications/{appId}/allocate', [ProjectAdminController::class, 'allocateBeneficiary'])->name('projects.applications.allocate');
+    });
 
     // Finance & Fees
-    Route::get('/finance', [FinanceAdminController::class, 'index'])->name('finance.index');
-    Route::get('/finance/invoices', [FinanceAdminController::class, 'invoices'])->name('finance.invoices');
-    Route::post('/finance/payments/{id}/verify', [FinanceAdminController::class, 'verifyPayment'])->name('finance.payments.verify');
-    Route::post('/finance/fees/{id}', [FinanceAdminController::class, 'updateFee'])->name('finance.fees.update');
-    Route::get('/finance/receipts/{id}/download', [FinanceAdminController::class, 'downloadReceipt'])->name('finance.receipts.download');
+    Route::middleware(['permission:finance.view,finance.verify,finance.fees,finance.receipts'])->group(function () {
+        Route::get('/finance', [FinanceAdminController::class, 'index'])->name('finance.index');
+        Route::get('/finance/invoices', [FinanceAdminController::class, 'invoices'])->name('finance.invoices');
+        Route::post('/finance/payments/{id}/verify', [FinanceAdminController::class, 'verifyPayment'])->name('finance.payments.verify');
+        Route::post('/finance/fees/{id}', [FinanceAdminController::class, 'updateFee'])->name('finance.fees.update');
+        Route::get('/finance/receipts/{id}/download', [FinanceAdminController::class, 'downloadReceipt'])->name('finance.receipts.download');
+    });
 
     // Governance & Leadership
-    Route::get('/governance', [GovernanceAdminController::class, 'index'])->name('governance.index');
-    Route::get('/governance/leaders/create', [GovernanceAdminController::class, 'createLeader'])->name('governance.leaders.create');
-    Route::post('/governance/leaders', [GovernanceAdminController::class, 'storeLeader'])->name('governance.leaders.store');
-    Route::get('/governance/leaders/{id}/edit', [GovernanceAdminController::class, 'editLeader'])->name('governance.leaders.edit');
-    Route::put('/governance/leaders/{id}', [GovernanceAdminController::class, 'updateLeader'])->name('governance.leaders.update');
-    Route::delete('/governance/leaders/{id}', [GovernanceAdminController::class, 'destroyLeader'])->name('governance.leaders.destroy');
-    Route::patch('/governance/leaders/{id}/toggle-status', [GovernanceAdminController::class, 'toggleLeaderStatus'])->name('governance.leaders.toggle-status');
-    Route::post('/governance/branches', [GovernanceAdminController::class, 'storeBranch'])->name('governance.branches.store');
-    Route::post('/governance/partners', [GovernanceAdminController::class, 'storePartner'])->name('governance.partners.store');
+    Route::middleware(['permission:governance.manage,branches.manage,partners.manage'])->group(function () {
+        Route::get('/governance', [GovernanceAdminController::class, 'index'])->name('governance.index');
+        Route::get('/governance/leaders/create', [GovernanceAdminController::class, 'createLeader'])->name('governance.leaders.create');
+        Route::post('/governance/leaders', [GovernanceAdminController::class, 'storeLeader'])->name('governance.leaders.store');
+        Route::get('/governance/leaders/{id}/edit', [GovernanceAdminController::class, 'editLeader'])->name('governance.leaders.edit');
+        Route::put('/governance/leaders/{id}', [GovernanceAdminController::class, 'updateLeader'])->name('governance.leaders.update');
+        Route::delete('/governance/leaders/{id}', [GovernanceAdminController::class, 'destroyLeader'])->name('governance.leaders.destroy');
+        Route::patch('/governance/leaders/{id}/toggle-status', [GovernanceAdminController::class, 'toggleLeaderStatus'])->name('governance.leaders.toggle-status');
+        Route::post('/governance/branches', [GovernanceAdminController::class, 'storeBranch'])->name('governance.branches.store');
+        Route::post('/governance/partners', [GovernanceAdminController::class, 'storePartner'])->name('governance.partners.store');
+    });
 
     // CMS & Communication
-    Route::get('/cms/sliders', [SliderAdminController::class, 'index'])->name('cms.sliders.index');
-    Route::get('/cms/sliders/create', [SliderAdminController::class, 'create'])->name('cms.sliders.create');
-    Route::post('/cms/sliders', [SliderAdminController::class, 'store'])->name('cms.sliders.store');
-    Route::get('/cms/sliders/{id}/edit', [SliderAdminController::class, 'edit'])->name('cms.sliders.edit');
-    Route::put('/cms/sliders/{id}', [SliderAdminController::class, 'update'])->name('cms.sliders.update');
-    Route::delete('/cms/sliders/{id}', [SliderAdminController::class, 'destroy'])->name('cms.sliders.destroy');
-    Route::post('/cms/sliders/{id}/toggle', [SliderAdminController::class, 'toggleStatus'])->name('cms.sliders.toggle');
-    Route::get('/cms/news', [CmsAdminController::class, 'newsIndex'])->name('cms.news.index');
-    Route::get('/cms/news/create', [CmsAdminController::class, 'createNews'])->name('cms.news.create');
-    Route::post('/cms/news', [CmsAdminController::class, 'storeNews'])->name('cms.news.store');
-    Route::get('/cms/resources', [CmsAdminController::class, 'resourcesIndex'])->name('cms.resources.index');
-    Route::post('/cms/resources', [CmsAdminController::class, 'storeResource'])->name('cms.resources.store');
-    Route::get('/cms/contacts', [CmsAdminController::class, 'contactsIndex'])->name('cms.contacts.index');
-    Route::post('/cms/contacts/{id}/status', [CmsAdminController::class, 'updateContactStatus'])->name('cms.contacts.status');
-    Route::get('/cms/complaints', [CmsAdminController::class, 'complaintsIndex'])->name('cms.complaints.index');
-    Route::get('/cms/complaints/{id}', [CmsAdminController::class, 'showComplaint'])->name('cms.complaints.show');
-    Route::post('/cms/complaints/{id}', [CmsAdminController::class, 'updateComplaint'])->name('cms.complaints.update');
-    Route::get('/cms/settings', [CmsAdminController::class, 'settingsIndex'])->name('cms.settings.index');
-    Route::post('/cms/settings', [CmsAdminController::class, 'updateSettings'])->name('cms.settings.update');
+    Route::middleware(['permission:cms.news'])->group(function () {
+        Route::get('/cms/sliders', [SliderAdminController::class, 'index'])->name('cms.sliders.index');
+        Route::get('/cms/sliders/create', [SliderAdminController::class, 'create'])->name('cms.sliders.create');
+        Route::post('/cms/sliders', [SliderAdminController::class, 'store'])->name('cms.sliders.store');
+        Route::get('/cms/sliders/{id}/edit', [SliderAdminController::class, 'edit'])->name('cms.sliders.edit');
+        Route::put('/cms/sliders/{id}', [SliderAdminController::class, 'update'])->name('cms.sliders.update');
+        Route::delete('/cms/sliders/{id}', [SliderAdminController::class, 'destroy'])->name('cms.sliders.destroy');
+        Route::post('/cms/sliders/{id}/toggle', [SliderAdminController::class, 'toggleStatus'])->name('cms.sliders.toggle');
+        Route::get('/cms/news', [CmsAdminController::class, 'newsIndex'])->name('cms.news.index');
+        Route::get('/cms/news/create', [CmsAdminController::class, 'createNews'])->name('cms.news.create');
+        Route::post('/cms/news', [CmsAdminController::class, 'storeNews'])->name('cms.news.store');
+    });
+
+    Route::middleware(['permission:cms.resources'])->group(function () {
+        Route::get('/cms/resources', [CmsAdminController::class, 'resourcesIndex'])->name('cms.resources.index');
+        Route::post('/cms/resources', [CmsAdminController::class, 'storeResource'])->name('cms.resources.store');
+    });
+
+    Route::middleware(['permission:cms.contact'])->group(function () {
+        Route::get('/cms/contacts', [CmsAdminController::class, 'contactsIndex'])->name('cms.contacts.index');
+        Route::post('/cms/contacts/{id}/status', [CmsAdminController::class, 'updateContactStatus'])->name('cms.contacts.status');
+    });
+
+    Route::middleware(['permission:complaints.manage'])->group(function () {
+        Route::get('/cms/complaints', [CmsAdminController::class, 'complaintsIndex'])->name('cms.complaints.index');
+        Route::get('/cms/complaints/{id}', [CmsAdminController::class, 'showComplaint'])->name('cms.complaints.show');
+        Route::post('/cms/complaints/{id}', [CmsAdminController::class, 'updateComplaint'])->name('cms.complaints.update');
+    });
+
+    Route::middleware(['permission:settings.manage'])->group(function () {
+        Route::get('/cms/settings', [CmsAdminController::class, 'settingsIndex'])->name('cms.settings.index');
+        Route::post('/cms/settings', [CmsAdminController::class, 'updateSettings'])->name('cms.settings.update');
+    });
 
     // Audit Logs & Reports
-    Route::get('/reports', [AuditReportController::class, 'reportsIndex'])->name('reports.index');
-    Route::get('/audit-logs', [AuditReportController::class, 'auditLogs'])->name('audit.index');
+    Route::middleware(['permission:audit.view'])->group(function () {
+        Route::get('/reports', [AuditReportController::class, 'reportsIndex'])->name('reports.index');
+        Route::get('/audit-logs', [AuditReportController::class, 'auditLogs'])->name('audit.index');
+    });
+
+    // Roles, Permissions & Staff User Management (RBAC)
+    Route::middleware(['permission:users.manage'])->group(function () {
+        Route::get('/roles', [RolePermissionController::class, 'index'])->name('roles.index');
+        Route::get('/roles/create', [RolePermissionController::class, 'create'])->name('roles.create');
+        Route::post('/roles', [RolePermissionController::class, 'store'])->name('roles.store');
+        Route::get('/roles/{id}/edit', [RolePermissionController::class, 'edit'])->name('roles.edit');
+        Route::put('/roles/{id}', [RolePermissionController::class, 'update'])->name('roles.update');
+        Route::delete('/roles/{id}', [RolePermissionController::class, 'destroy'])->name('roles.destroy');
+        Route::post('/permissions', [RolePermissionController::class, 'storePermission'])->name('permissions.store');
+        Route::delete('/permissions/{id}', [RolePermissionController::class, 'destroyPermission'])->name('permissions.destroy');
+
+        Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+        Route::get('/users/create', [UserManagementController::class, 'create'])->name('users.create');
+        Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::get('/users/{id}/edit', [UserManagementController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{id}', [UserManagementController::class, 'update'])->name('users.update');
+        Route::post('/users/{id}/toggle-status', [UserManagementController::class, 'toggleStatus'])->name('users.toggle_status');
+        Route::delete('/users/{id}', [UserManagementController::class, 'destroy'])->name('users.destroy');
+    });
 });

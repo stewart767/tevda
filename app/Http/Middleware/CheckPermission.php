@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckPermission
 {
-    public function handle(Request $request, Closure $next, string $permission): Response
+    public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
         if (!auth()->check()) {
             return redirect()->route('login');
@@ -21,8 +21,16 @@ class CheckPermission
             return redirect()->route('login')->with('error', 'Your account has been deactivated.');
         }
 
-        if (!$user->hasPermission($permission)) {
-            abort(403, 'Permission denied. Required privilege: ' . $permission);
+        $allowed = false;
+        foreach ($permissions as $permission) {
+            if ($user->hasPermission($permission)) {
+                $allowed = true;
+                break;
+            }
+        }
+
+        if (!$allowed) {
+            abort(403, 'Permission denied. Required privilege: ' . implode(' or ', $permissions));
         }
 
         return $next($request);
