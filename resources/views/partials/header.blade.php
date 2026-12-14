@@ -59,14 +59,14 @@
 <header class="bg-white sticky top-0 z-40 border-b border-stone-200 shadow-xs" 
         x-data="{ mobileMenuOpen: false }"
         x-effect="if (mobileMenuOpen) { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; } else { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; }">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
-        <div class="flex items-center justify-between h-18 sm:h-20 gap-2 sm:gap-4">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-18 lg:h-20 gap-2 lg:gap-3 xl:gap-4">
             
             <!-- 1. TEVDA Logo & Organization Name (Far Left) -->
-            <div class="flex items-center shrink-0 min-w-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+            <div class="flex items-center min-w-0 shrink">
+                <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-2.5 group min-w-0">
                     @if(\App\Models\Setting::hasCustomLogo())
-                        <img src="{{ \App\Models\Setting::getLogoUrl() }}" alt="TEVDA Official Logo" class="h-9 sm:h-12 w-auto max-w-[130px] sm:max-w-[160px] object-contain group-hover:scale-102 transition-transform duration-300 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <img src="{{ \App\Models\Setting::getLogoUrl() }}" alt="TEVDA Official Logo" class="h-9 sm:h-11 w-auto max-w-[110px] sm:max-w-[140px] object-contain group-hover:scale-102 transition-transform duration-300 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                         <div class="hidden w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#002040] border-2 border-[#108010] flex items-center justify-center text-white font-black text-sm sm:text-lg shadow-md group-hover:scale-102 transition-transform shrink-0">
                             <span class="tracking-tighter text-[#E5B51B]">TEV</span>
                         </div>
@@ -76,10 +76,10 @@
                         </div>
                     @endif
                     <div class="flex flex-col justify-center min-w-0">
-                        <span class="text-lg sm:text-2xl font-black tracking-tight text-[#002040] font-heading leading-tight group-hover:text-[#108010] transition-colors truncate">
+                        <span class="text-lg sm:text-xl xl:text-2xl font-black tracking-tight text-[#002040] font-heading leading-tight group-hover:text-[#108010] transition-colors truncate">
                             {{ \App\Models\Setting::get('site_short_name', 'TEVDA') }}
                         </span>
-                        <span class="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#108010] leading-none block mt-0.5 truncate max-w-[180px] xs:max-w-[240px] sm:max-w-none">
+                        <span class="text-[8px] sm:text-[9px] 2xl:text-[10px] font-extrabold uppercase tracking-wider text-[#108010] leading-none block mt-0.5 truncate max-w-[165px] sm:max-w-[220px] lg:max-w-[165px] xl:max-w-[220px] 2xl:max-w-none">
                             {{ __('Tanzania Electric Vehicle Drivers Association') }}
                         </span>
                     </div>
@@ -87,16 +87,16 @@
             </div>
 
             <!-- 2-9. Center Navigation Links (Cleanly Balanced & Centered) -->
-            <nav class="hidden lg:flex items-center justify-center space-x-1 xl:space-x-1.5 2xl:space-x-2.5">
+            <nav class="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 2xl:gap-2 shrink-0">
                 
                 <!-- 2. Home -->
-                <a href="{{ route('home') }}" class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold transition-all duration-200 {{ request()->routeIs('home') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
+                <a href="{{ route('home') }}" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-lg text-xs 2xl:text-[13px] font-bold whitespace-nowrap transition-all duration-200 {{ request()->routeIs('home') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
                     {{ __('Home') }}
                 </a>
                 
                 <!-- 3. About (with Dropdown) -->
                 <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                    <button type="button" class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold flex items-center gap-1.5 transition-all duration-200 cursor-pointer {{ request()->routeIs('about*') || request()->routeIs('leadership*') || request()->routeIs('membership.info') || request()->routeIs('partners*') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
+                    <button type="button" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-lg text-xs 2xl:text-[13px] font-bold whitespace-nowrap flex items-center gap-1 transition-all duration-200 cursor-pointer {{ request()->routeIs('about*') || request()->routeIs('leadership*') || request()->routeIs('membership.info') || request()->routeIs('partners*') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
                         <span>{{ __('About') }}</span>
                         <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180 text-[#108010]': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                     </button>
@@ -153,58 +153,58 @@
                 </div>
 
                 <!-- 4. Training -->
-                <a href="{{ route('programmes') }}" class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold transition-all duration-200 {{ request()->routeIs('programmes*') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
+                <a href="{{ route('programmes') }}" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-lg text-xs 2xl:text-[13px] font-bold whitespace-nowrap transition-all duration-200 {{ request()->routeIs('programmes*') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
                     {{ __('Training') }}
                 </a>
 
                 <!-- 5. News -->
-                <a href="{{ route('news') }}" class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold transition-all duration-200 {{ request()->routeIs('news*') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
+                <a href="{{ route('news') }}" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-lg text-xs 2xl:text-[13px] font-bold whitespace-nowrap transition-all duration-200 {{ request()->routeIs('news*') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
                     {{ __('News') }}
                 </a>
 
                 <!-- 6. Contact -->
-                <a href="{{ route('contact') }}" class="px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold transition-all duration-200 {{ request()->routeIs('contact') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
+                <a href="{{ route('contact') }}" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-lg text-xs 2xl:text-[13px] font-bold whitespace-nowrap transition-all duration-200 {{ request()->routeIs('contact') ? 'text-[#108010] bg-[#f2fbf2] font-black border border-[#108010]/30 shadow-2xs' : 'text-[#002040] hover:text-[#108010] hover:bg-slate-50' }}">
                     {{ __('Contact') }}
                 </a>
 
             </nav>
 
             <!-- 10-12. Right Action Buttons (Properly Balanced & Spaced) -->
-            <div class="hidden lg:flex items-center space-x-2.5 xl:space-x-3 shrink-0">
+            <div class="hidden lg:flex items-center gap-2 xl:gap-2.5 shrink-0">
                 
                 <!-- 10. Language Selector -->
                 <div class="shrink-0">
                     @include('partials.language_selector')
                 </div>
 
-                <div class="h-5 w-px bg-slate-200 shrink-0"></div>
+                <div class="h-5 w-px bg-slate-200 shrink-0 hidden xl:block"></div>
 
                 @auth
                     @if (auth()->user()->isStaff())
-                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 bg-[#002040] hover:bg-[#002c59] text-white text-xs xl:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xs transition transform hover:-translate-y-0.5 border border-white/10 whitespace-nowrap">
+                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 bg-[#002040] hover:bg-[#002c59] text-white text-xs 2xl:text-sm font-bold px-3 xl:px-3.5 2xl:px-4 py-2 xl:py-2.5 rounded-xl shadow-xs transition transform hover:-translate-y-0.5 border border-white/10 whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-[#108010]"></span>
                             <span>{{ __('Admin Suite') }}</span>
                         </a>
                     @else
-                        <a href="{{ route('portal.dashboard') }}" class="inline-flex items-center gap-2 bg-[#108010] hover:bg-[#0b570b] text-white text-xs xl:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition transform hover:-translate-y-0.5 whitespace-nowrap">
+                        <a href="{{ route('portal.dashboard') }}" class="inline-flex items-center gap-1.5 bg-[#108010] hover:bg-[#0b570b] text-white text-xs 2xl:text-sm font-bold px-3 xl:px-3.5 2xl:px-4 py-2 xl:py-2.5 rounded-xl shadow-md transition transform hover:-translate-y-0.5 whitespace-nowrap">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                             <span>{{ __('Member Portal') }}</span>
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
-                        <button type="submit" class="text-xs text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 font-medium transition cursor-pointer" title="{{ __('Log Out') }}">
+                        <button type="submit" class="text-xs text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 font-medium transition cursor-pointer" title="{{ __('Log Out') }}">
                             <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                         </button>
                     </form>
                 @else
                     <!-- 11. Member Login -->
-                    <a href="{{ route('login') }}" class="text-[#002040] hover:text-[#108010] hover:bg-slate-50 text-xs xl:text-sm font-bold px-3.5 xl:px-4 py-2.5 rounded-xl transition-colors border border-slate-200 shadow-2xs whitespace-nowrap">
+                    <a href="{{ route('login') }}" class="text-[#002040] hover:text-[#108010] hover:bg-slate-50 text-xs 2xl:text-sm font-bold px-3 xl:px-3.5 2xl:px-4 py-2 xl:py-2.5 rounded-xl transition-colors border border-slate-200 shadow-2xs whitespace-nowrap">
                         {{ __('Member Login') }}
                     </a>
                     
                     <!-- 12. Become a Member (Primary CTA) -->
-                    <a href="{{ route('register') }}" class="inline-flex items-center gap-1.5 bg-[#108010] hover:bg-[#0b570b] text-white text-xs xl:text-sm font-extrabold px-4 xl:px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 transform hover:-translate-y-0.5 whitespace-nowrap">
+                    <a href="{{ route('register') }}" class="inline-flex items-center gap-1.5 bg-[#108010] hover:bg-[#0b570b] text-white text-xs 2xl:text-sm font-extrabold px-3.5 xl:px-4 2xl:px-5 py-2 xl:py-2.5 rounded-xl shadow-md transition-all duration-200 transform hover:-translate-y-0.5 whitespace-nowrap">
                         <span>{{ __('Become a Member') }}</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </a>

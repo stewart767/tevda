@@ -39,7 +39,7 @@
             title="{{ __('Select Language') }}">
         <span class="text-base leading-none">{{ $active['flag'] }}</span>
         <span class="font-extrabold tracking-wide text-[11px] sm:text-xs text-slate-800">{{ $active['short'] }}</span>
-        <span class="hidden xl:inline-block text-[11px] text-slate-500 font-medium">({{ $active['name'] }})</span>
+        <span class="hidden 2xl:inline-block text-[11px] text-slate-500 font-medium">({{ $active['name'] }})</span>
         <svg class="w-3 h-3 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180 text-emerald-600': langDropdownOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
         </svg>
